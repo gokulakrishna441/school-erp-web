@@ -1,16 +1,31 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
 import { staffLoginSchema } from '@gokulakrishna441/school-shared';
+import { api, ApiError } from '@/lib/api';
 
 type FieldErrors = Partial<Record<'email' | 'password', string>>;
 
-/** Staff sign-in. Validation uses the same Zod schema as the API. Wired to the API in Sprint 2. */
-export function StaffLoginForm() {
-  const [errors, setErrors] = useState<FieldErrors>({});
-  const [notice, setNotice] = useState<string | null>(null);
+function messageFor(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.status === 401) return 'Email or password is incorrect.';
+    if (err.status === 423) return err.message;
+    if (err.status === 429) return 'Too many attempts. Wait a minute and try again.';
+    if (err.status === 409) return 'This email is used in more than one school. Contact support.';
+    if (err.status === 404) return 'Sign-in service is not connected yet.';
+  }
+  return 'Could not reach the server. Check your connection and try again.';
+}
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+/** Staff sign-in. Validates with the same Zod schema as the API, then calls it. */
+export function StaffLoginForm() {
+  const router = useRouter();
+  const [errors, setErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = Object.fromEntries(new FormData(event.currentTarget));
     const result = staffLoginSchema.safeParse(data);
@@ -21,11 +36,19 @@ export function StaffLoginForm() {
         if ((key === 'email' || key === 'password') && !next[key]) next[key] = issue.message;
       }
       setErrors(next);
-      setNotice(null);
+      setFormError(null);
       return;
     }
     setErrors({});
-    setNotice('Sign-in will connect to the API in the next sprint.');
+    setFormError(null);
+    setBusy(true);
+    try {
+      await api('/auth/login', { method: 'POST', body: JSON.stringify(result.data) });
+      router.replace('/dashboard');
+    } catch (err) {
+      setFormError(messageFor(err));
+      setBusy(false);
+    }
   }
 
   return (
@@ -62,17 +85,18 @@ export function StaffLoginForm() {
           </span>
         )}
       </label>
-      <button
-        type="submit"
-        className="mt-2 rounded-lg bg-brand-500 px-4 py-2.5 font-semibold text-white hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
-      >
-        Sign in
-      </button>
-      {notice && (
-        <p role="status" className="text-sm text-muted">
-          {notice}
+      {formError && (
+        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-danger">
+          {formError}
         </p>
       )}
+      <button
+        type="submit"
+        disabled={busy}
+        className="mt-2 rounded-lg bg-brand-500 px-4 py-2.5 font-semibold text-white hover:bg-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 disabled:opacity-60"
+      >
+        {busy ? 'Signing in…' : 'Sign in'}
+      </button>
     </form>
   );
 }
