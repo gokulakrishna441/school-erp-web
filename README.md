@@ -2,11 +2,11 @@
 
 Next.js web app for school admins, office staff and teachers. Deploys to Vercel.
 
-| Repo | What it holds |
-| --- | --- |
-| [school-erp](https://github.com/gokulakrishna441/school-erp) | NestJS API, database, and the shared package `@gokulakrishna441/school-shared` |
-| **school-erp-web** (this repo) | Next.js web app |
-| [school-erp-mobile](https://github.com/gokulakrishna441/school-erp-mobile) | Expo / React Native app |
+| Repo                                                                       | What it holds                                                                  |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| [school-erp](https://github.com/gokulakrishna441/school-erp)               | NestJS API, database, and the shared package `@gokulakrishna441/school-shared` |
+| **school-erp-web** (this repo)                                             | Next.js web app                                                                |
+| [school-erp-mobile](https://github.com/gokulakrishna441/school-erp-mobile) | Expo / React Native app                                                        |
 
 ## Getting started
 
