@@ -24,12 +24,16 @@ pnpm dev            # http://localhost:3000
 pnpm lint && pnpm typecheck && pnpm build
 ```
 
+## Connecting to the API
+
+The browser only talks to this site. `next.config.ts` proxies `/api/*` to the API given by `API_ORIGIN` (e.g. `https://school-erp-api.onrender.com`), so sign-in cookies stay first-party and httpOnly. Locally: `API_ORIGIN=http://localhost:4000 pnpm dev`.
+
 ## Shared code
 
 Form rules (Zod schemas) and design tokens come from `@gokulakrishna441/school-shared`, published by the API repo. Never copy those rules into this repo: change them there, release a new version, then bump it here.
 
 ## Deploying
 
-Vercel project `school-erp-web` (team code-with-gk) builds every push. Vercel needs the environment variable `NODE_AUTH_TOKEN` (a token with `read:packages`) to install the shared package.
+Vercel project `school-erp-web` (team code-with-gk) builds every push. Vercel needs `NODE_AUTH_TOKEN` (a token with `read:packages`) to install the shared package, and `API_ORIGIN` (the API's URL) for sign-in. Changing `API_ORIGIN` needs a redeploy.
 
 See [SECURITY.md](SECURITY.md).
